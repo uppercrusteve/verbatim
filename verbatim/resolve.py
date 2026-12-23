@@ -1,4 +1,5 @@
 """把出处解析成原文，并对引用做逐字比对。"""
+
 from __future__ import annotations
 
 import json
@@ -13,7 +14,7 @@ MAX_BYTES = 4 * 1024 * 1024
 class ResolveError(Exception):
     def __init__(self, kind: str, detail: str):
         super().__init__(detail)
-        self.kind = kind          # missing | pointer | type
+        self.kind = kind  # missing | pointer | type
         self.detail = detail
 
 
@@ -43,14 +44,19 @@ def _walk_json(text: str, pointer: str, name: str) -> str:
             else:
                 raise KeyError(tok)
         except (KeyError, IndexError, ValueError):
-            raise ResolveError("pointer", f"{name}#{pointer} 走不到（卡在 {tok!r}）") from None
+            raise ResolveError(
+                "pointer", f"{name}#{pointer} 走不到（卡在 {tok!r}）"
+            ) from None
     if not isinstance(node, str):
-        raise ResolveError("type", f"{name}#{pointer} 不是字符串，是 {type(node).__name__}")
+        raise ResolveError(
+            "type", f"{name}#{pointer} 不是字符串，是 {type(node).__name__}"
+        )
     return node
 
 
 def resolve(base: Path, target: str) -> str:
     from .parse import split_target
+
     path_s, pointer = split_target(target)
     path = (base / path_s).resolve()
     if base.resolve() not in path.parents and path != base.resolve():
@@ -83,7 +89,9 @@ def compare(quote: str, source: str) -> Match:
         if at < 0:
             anywhere = hay.find(needle)
             if anywhere >= 0:
-                return Match(False, f"第 {i} 段顺序不对（原文在 {anywhere}，应在 {pos} 之后）")
+                return Match(
+                    False, f"第 {i} 段顺序不对（原文在 {anywhere}，应在 {pos} 之后）"
+                )
             return Match(False, f"第 {i} 段在原文里找不到: {needle[:40]!r}")
         pos = at + len(needle)
         spans += 1

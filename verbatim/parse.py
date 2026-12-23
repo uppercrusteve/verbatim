@@ -7,6 +7,7 @@
 引号用「」或 <<>>，紧跟一个圆括号，括号里是 `文件#指针`。
 没写指针就按整份文件比。这样人读着还是正常句子，机器也拿得到可核的两端。
 """
+
 from __future__ import annotations
 
 import re
@@ -72,22 +73,31 @@ def blocks(markdown: str) -> list[Block]:
         m = HEADING.match(line)
         if m:
             flush()
-            cur = Block(title=m.group(2), line_no=i, text="", citations=[],
-                        level=len(m.group(1)))
+            cur = Block(
+                title=m.group(2),
+                line_no=i,
+                text="",
+                citations=[],
+                level=len(m.group(1)),
+            )
             buf = []
             start_line = i
             continue
-        if cur is None:                       # 首个标题之前的内容算前言块
+        if cur is None:  # 首个标题之前的内容算前言块
             cur = Block(title="(前言)", line_no=1, text="", citations=[], level=1)
             buf = []
             start_line = 1
         buf.append(line)
         for c in CITATION.finditer(line):
-            cur.citations.append(Citation(
-                block=cur.title, line_no=i,
-                quote=(c.group("q1") or c.group("q2") or ""),
-                target=c.group("target"), raw=c.group(0),
-            ))
+            cur.citations.append(
+                Citation(
+                    block=cur.title,
+                    line_no=i,
+                    quote=(c.group("q1") or c.group("q2") or ""),
+                    target=c.group("target"),
+                    raw=c.group(0),
+                )
+            )
     flush()
     return [b for b in out if b.title or b.text]
 

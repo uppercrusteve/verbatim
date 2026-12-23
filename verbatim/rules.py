@@ -2,6 +2,7 @@
 
 判据挂两样：引用能不能回到原文（硬），以及这段话有多少是靠形容词撑的（软）。
 """
+
 from __future__ import annotations
 
 import re
@@ -12,9 +13,31 @@ from .parse import Block, normalize
 from .resolve import ResolveError, compare, resolve
 
 FILLER = (
-    "显著", "大幅", "极大", "非常", "十分", "相当", "基本", "整体", "全面", "深入",
-    "有效", "明显", "值得注意", "总的来说", "众所周知", "毋庸置疑", "高度", "强劲",
-    "众多", "丰富", "完善", "赋能", "助力", "重磅", "颠覆",
+    "显著",
+    "大幅",
+    "极大",
+    "非常",
+    "十分",
+    "相当",
+    "基本",
+    "整体",
+    "全面",
+    "深入",
+    "有效",
+    "明显",
+    "值得注意",
+    "总的来说",
+    "众所周知",
+    "毋庸置疑",
+    "高度",
+    "强劲",
+    "众多",
+    "丰富",
+    "完善",
+    "赋能",
+    "助力",
+    "重磅",
+    "颠覆",
 )
 FILLER_RX = re.compile("|".join(FILLER))
 
@@ -25,7 +48,7 @@ MIN_QUOTE = 8
 @dataclass
 class Finding:
     code: str
-    level: str          # error | warn
+    level: str  # error | warn
     where: str
     message: str
 
@@ -59,8 +82,9 @@ def _filler_density(text: str) -> float:
     return FILLER_RX.findall(tight).__len__() * 100.0 / len(tight)
 
 
-def check_markdown(base: Path, markdown: str, *, min_quote: int = MIN_QUOTE,
-                   filler_max: float = 3.0) -> Report:
+def check_markdown(
+    base: Path, markdown: str, *, min_quote: int = MIN_QUOTE, filler_max: float = 3.0
+) -> Report:
     from .parse import blocks as parse_blocks
 
     rep = Report()
@@ -77,17 +101,25 @@ def check_markdown(base: Path, markdown: str, *, min_quote: int = MIN_QUOTE,
                 rep.citations += 1
                 cwhere = f"{b.title}:{c.line_no}"
                 if len(normalize(c.quote)) < min_quote:
-                    rep.add("V105", "warn", cwhere,
-                            f"引用只有 {len(normalize(c.quote))} 字，撑不住论断")
+                    rep.add(
+                        "V105",
+                        "warn",
+                        cwhere,
+                        f"引用只有 {len(normalize(c.quote))} 字，撑不住论断",
+                    )
                 key = normalize(c.quote)
                 if key in seen and seen[key] != b.title:
-                    rep.add("V106", "warn", cwhere, f"这条引用在「{seen[key]}」已经用过")
+                    rep.add(
+                        "V106", "warn", cwhere, f"这条引用在「{seen[key]}」已经用过"
+                    )
                 seen.setdefault(key, b.title)
 
                 try:
                     source = resolve(base, c.target)
                 except ResolveError as exc:
-                    code = {"missing": "V102", "pointer": "V103", "type": "V104"}[exc.kind]
+                    code = {"missing": "V102", "pointer": "V103", "type": "V104"}[
+                        exc.kind
+                    ]
                     rep.add(code, "error", cwhere, exc.detail)
                     continue
 
@@ -97,8 +129,12 @@ def check_markdown(base: Path, markdown: str, *, min_quote: int = MIN_QUOTE,
 
             d = _filler_density(b.text)
             if d > filler_max:
-                rep.add("V201", "warn", where,
-                        f"空转词密度 {d:.1f}/百字（阈值 {filler_max}）")
+                rep.add(
+                    "V201",
+                    "warn",
+                    where,
+                    f"空转词密度 {d:.1f}/百字（阈值 {filler_max}）",
+                )
 
     if rep.citations == 0:
         rep.add("V202", "error", "(全文)", "整份文档没有任何引用")

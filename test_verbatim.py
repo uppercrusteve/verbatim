@@ -20,7 +20,7 @@ class ParseTest(unittest.TestCase):
     def test_blocks_carry_level_and_text(self):
         bs = parse.blocks("前言\n# 大标题\n## 小节\n正文\n### 更小\nx")
         self.assertEqual([b.level for b in bs], [1, 1, 2, 3])
-        self.assertEqual(bs[0].title, "(前言)")   # 首个标题前的内容
+        self.assertEqual(bs[0].title, "(前言)")  # 首个标题前的内容
         self.assertEqual(bs[1].title, "大标题")
 
     def test_heading_title_parsed(self):
@@ -82,7 +82,9 @@ class CompareTest(unittest.TestCase):
 
 class ResolveTest(unittest.TestCase):
     def test_json_pointer(self):
-        self.assertEqual(resolve.resolve(FIX, "sources.json#/0/title"), "planning-with-files")
+        self.assertEqual(
+            resolve.resolve(FIX, "sources.json#/0/title"), "planning-with-files"
+        )
 
     def test_pointer_escape(self):
         d = Path(tempfile.mkdtemp())
@@ -150,11 +152,15 @@ class RulesTest(unittest.TestCase):
         self.assertIn("V106", self.codes(self.run_on("dupe.md")))
 
     def test_filler_density_warns(self):
-        rep = rules.check_markdown(FIX, "## a\n这非常深入，十分全面，相当显著，整体有效。\n")
+        rep = rules.check_markdown(
+            FIX, "## a\n这非常深入，十分全面，相当显著，整体有效。\n"
+        )
         self.assertIn("V201", self.codes(rep))
 
     def test_h1_is_not_checked(self):
-        rep = rules.check_markdown(FIX, "# 只有标题\n\n## 有引用\n（「每轮重注入计划」sources.json#/0/note）\n")
+        rep = rules.check_markdown(
+            FIX, "# 只有标题\n\n## 有引用\n（「每轮重注入计划」sources.json#/0/note）\n"
+        )
         self.assertEqual(rep.checked_blocks, 1)
         self.assertEqual(rep.errors, 0)
 
